@@ -64,7 +64,6 @@ window.Story = (() => {
 
   function available(state) {
     const actions = new Set();
-    if (state.settled.time < settledEndTime) actions.add("wait");
     if (state.chapterId !== "settled") return actions;
 
     const { zone, ledger, cup, mess, time } = state.settled;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-platform="local">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +9,8 @@
   <script defer src="src/game/day.js"></script>
   <script defer src="src/content/chapters.js"></script>
   <script defer src="src/game/story.js"></script>
+  <script defer src="src/platform/guest-profile.js"></script>
+  <script defer src="src/platform/game-platform.js"></script>
   <script defer src="src/ui/part-map.js"></script>
   <script defer src="src/ui/day-view.js"></script>
   <script defer src="src/ui/story-view.js"></script>
@@ -25,13 +27,18 @@
         <time id="clock" datetime="16:00">16:00</time>
       </div>
     </header>
+    <p class="storage-notice" id="storage-notice" role="status" hidden></p>
 
     <section class="story-layout panel" id="menu" aria-labelledby="menu-title">
       <div class="story-art" data-art="notebook" aria-hidden="true"><i></i><i></i></div>
       <div class="story-copy">
         <h2 id="menu-title">Год из жизни Ильи Звонарёва</h2>
         <p>Илья пишет рэп на кухне. До нового куплета ему предстоят дорога в часть, год службы и возвращение домой.</p>
-        <button class="primary" id="begin" type="button">Начать историю</button>
+        <div class="actions">
+          <button class="primary" id="resume" type="button" hidden>Продолжить</button>
+          <button class="primary" id="begin" type="button">Начать историю</button>
+        </div>
+        <p id="replace-notice" hidden>Новая история заменит сохранённое прохождение.</p>
       </div>
     </section>
 
@@ -189,6 +196,10 @@
         <button class="primary" id="continue-story" type="button">Вернуться к делам</button>
       </div>
     </dialog>
+
+    <footer class="game-footer">
+      <button id="export-diagnostics" type="button">Скачать диагностику</button>
+    </footer>
   </main>
 </body>
 </html>

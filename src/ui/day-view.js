@@ -127,13 +127,22 @@ function showDay() {
   showResult();
 }
 
-function startDay() {
-  day = Day.start();
+function displayDay(snapshot) {
+  day = snapshot;
   byId("intro").hidden = true;
   byId("play").hidden = false;
   byId("game-clock").hidden = false;
   showDay();
-  locationLabel.focus();
+  if (Day.canRoam(day)) locationLabel.focus();
+}
+
+function publishDay() {
+  document.dispatchEvent(new CustomEvent("day:checkpoint", { detail: day }));
+}
+
+function startDay() {
+  displayDay(Day.start());
+  publishDay();
 }
 
 function update(nextDay, focus = null) {
@@ -141,6 +150,7 @@ function update(nextDay, focus = null) {
 
   day = nextDay;
   showDay();
+  publishDay();
   if (focus && Day.canRoam(day)) {
     (focus.hidden || focus.disabled ? locationLabel : focus).focus();
   }
@@ -174,9 +184,13 @@ byId("day-next").addEventListener("click", () => {
 });
 
 window.DayView = {
-  open() {
-    byId("intro").hidden = false;
-    byId("start").focus();
+  open(snapshot) {
+    if (snapshot) {
+      displayDay(snapshot);
+    } else {
+      byId("intro").hidden = false;
+      byId("start").focus();
+    }
   },
   close() {
     byId("intro").hidden = true;

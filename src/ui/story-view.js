@@ -1,13 +1,23 @@
 "use strict";
 
 (() => {
-  const { Story, Day, DayView } = window;
+  const { Story, Day, DayView, GuestProfile, GamePlatform } = window;
   const get = (id) => document.getElementById(id);
   const gameClock = get("game-clock");
   const storyPage = get("story-page");
   const settledPage = get("settled");
   const settledLocation = get("settled-location");
   const settledButtons = settledPage.querySelectorAll("[data-settled-action]");
+  const profile = GuestProfile.create(() => window.localStorage);
+  const platform = GamePlatform.create(document.documentElement.dataset.platform);
+  const menu = get("menu");
+  const storageNotice = get("storage-notice");
+  const storageMessages = {
+    corrupt: "Сохранение повреждено. Можно начать новую историю.",
+    unsupported: "Эта версия игры не может открыть сохранение. Можно начать новую историю.",
+    unavailable: "Хранилище браузера недоступно. Можно играть, но прогресс может не сохраниться.",
+    writeFailed: "Не удалось обновить сохранение. Можно продолжать играть. При перезагрузке откроется последняя записанная точка, если она есть.",
+  };
 
   const zoneLines = {
     yard: "Илья ещё на смене. Журнал дежурств при нём, Савелий ждёт его в казарме.",
@@ -18,6 +28,7 @@
   const settledYardDone = "Смена принята. Илья может попрощаться с ребятами или сразу уйти со двора.";
 
   let state;
+  let dayCheckpoint = null;
   const renderMap = window.mountPartMap(get("settled-map"), (destination) => {
     update(Story.move(state, destination), settledLocation);
   });
@@ -101,7 +112,7 @@
 
     switch (chapter.mode) {
       case "day":
-        DayView.open();
+        DayView.open(dayCheckpoint);
         break;
       case "settled":
         settledPage.hidden = false;
@@ -119,18 +130,75 @@
 
     const onSettledPage = state.chapterId === "settled" && next.chapterId === "settled";
     state = next;
+    if (state.chapterId !== "first-days") dayCheckpoint = null;
     if (onSettledPage) {
       showSettled();
       if (focus) focus.focus();
     } else {
       show();
     }
+    updatePlatformAndSignals();
+    persist();
+  }
+
+  function showStorageMessage(status) {
+    const message = storageMessages[status];
+    storageNotice.textContent = message ?? "";
+    storageNotice.hidden = !message;
+  }
+
+  function showMenuSave(saved) {
+    const exists = saved.status === "ok";
+    get("resume").hidden = !exists;
+    get("begin").textContent = exists ? "Начать новую историю" : "Начать историю";
+    get("replace-notice").hidden = !exists;
+    showStorageMessage(saved.status);
+  }
+
+  function persist() {
+    const result = profile.save(state, dayCheckpoint);
+    if (result !== null) showStorageMessage(result ? "ok" : "writeFailed");
+  }
+
+  function updatePlatformAndSignals() {
+    const endingShown = state.chapterId === "demobilization" && state.sceneId === "first-draft";
+    platform.setPlaying(!endingShown && !dayCheckpoint?.finished);
+    if (state.chapterId === "breakup" && state.sceneId === "goodbye") profile.record("breakup_seen");
+    if (endingShown) profile.record("ending_seen");
+  }
+
+  function openStory(story, day = null) {
+    menu.hidden = true;
+    state = story;
+    dayCheckpoint = day;
+    show();
+    profile.record("game_started");
+    updatePlatformAndSignals();
   }
 
   function startStory() {
-    get("menu").hidden = true;
-    state = Story.start();
-    show();
+    openStory(Story.start());
+    persist();
+  }
+
+  function resumeStory() {
+    const saved = profile.load();
+    if (saved.status !== "ok") {
+      showMenuSave(saved);
+      get("begin").focus();
+      return;
+    }
+    openStory(saved.checkpoint.story, saved.checkpoint.day);
+  }
+
+  function exportDiagnostics() {
+    const data = JSON.stringify(profile.diagnostics(), null, 2);
+    const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "new-track-diagnostics.json";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   for (const button of settledButtons) {
@@ -139,7 +207,17 @@
       update(Story.settledAction(state, action), action === "wait" ? null : settledLocation);
     });
   }
+  document.addEventListener("day:checkpoint", ({ detail }) => {
+    dayCheckpoint = detail;
+    updatePlatformAndSignals();
+    persist();
+  });
   document.addEventListener("day:completed", ({ detail }) => update(Story.completeDay(state, detail)));
   get("begin").addEventListener("click", startStory);
+  get("resume").addEventListener("click", resumeStory);
   get("story-restart").addEventListener("click", startStory);
+  get("export-diagnostics").addEventListener("click", exportDiagnostics);
+  window.addEventListener("storage", () => { if (!menu.hidden) showMenuSave(profile.load()); });
+  showMenuSave(profile.load());
+  platform.ready();
 })();
