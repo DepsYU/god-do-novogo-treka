@@ -1,6 +1,9 @@
 "use strict";
 
 window.GamePlatform = (() => {
+  const DEFAULT_LOCALE = "ru";
+  const supportedLocales = new Set(["ru"]);
+
   function loadYandexSdk(doc, browser) {
     if (!["http:", "https:"].includes(browser.location.protocol)) return Promise.reject();
 
@@ -26,6 +29,10 @@ window.GamePlatform = (() => {
     let sdkPaused = false;
     let paused = false;
 
+    function applyLocale(requested) {
+      doc.documentElement.lang = supportedLocales.has(requested) ? requested : DEFAULT_LOCALE;
+    }
+
     function sync() {
       const foreground = pagePresent && !doc.hidden && focused;
       const nextPaused = sdkPaused || !foreground;
@@ -49,6 +56,7 @@ window.GamePlatform = (() => {
 
     function ready() {
       if (!loading) {
+        applyLocale();
         const checkFocus = () => { focused = doc.hasFocus(); sync(); };
         doc.addEventListener("visibilitychange", checkFocus);
         browser.addEventListener("focus", checkFocus);
@@ -60,6 +68,7 @@ window.GamePlatform = (() => {
         loading = mode === "yandex"
           ? Promise.resolve().then(() => loadSdk(doc, browser)).then((result) => {
             sdk = result;
+            applyLocale(sdk?.environment?.i18n?.lang);
             sdk?.on?.("game_api_pause", () => { sdkPaused = true; sync(); });
             sdk?.on?.("game_api_resume", () => { sdkPaused = false; sync(); });
             sdk?.features?.LoadingAPI?.ready?.();

@@ -45,6 +45,7 @@ test("звук ждёт жеста, останавливается и не пе�
 test("SDK и видимость не снимают ручное отключение и не запускают звук в фоне", async () => {
   const doc = new EventTarget();
   const browser = new EventTarget();
+  doc.documentElement = {};
   const events = new Map();
   doc.hidden = false;
   doc.hasFocus = () => true;

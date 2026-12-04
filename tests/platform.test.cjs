@@ -108,6 +108,7 @@ test("экспорт ограничен тремя флагами профиля
 test("локальный режим пропускает SDK, адаптер Яндекса сообщает готовность, паузу и возобновление", async () => {
   const doc = new EventTarget();
   const browser = new EventTarget();
+  doc.documentElement = {};
   doc.hidden = false;
   let focused = true;
   doc.hasFocus = () => focused;
@@ -140,4 +141,28 @@ test("локальный режим пропускает SDK, адаптер Я�
   assert.deepEqual(calls, ["init", "ready", "start", "stop", "start", "stop"]);
   const offline = async () => { throw new Error("offline"); };
   await GamePlatform.create("yandex", { doc, browser, loadSdk: offline }).ready();
+});
+
+test("адаптер применяет язык SDK или русский до Game Ready, локальный режим выбирает русский", async () => {
+  const browser = new EventTarget();
+  for (const requested of ["ru", "en", undefined]) {
+    const doc = new EventTarget();
+    doc.documentElement = { lang: "en" };
+    doc.hasFocus = () => true;
+    const order = [];
+    const sdk = {
+      environment: { i18n: { get lang() { order.push("locale"); return requested; } } },
+      features: { LoadingAPI: { ready: () => order.push(`ready:${doc.documentElement.lang}`) } },
+    };
+    await GamePlatform.create("yandex", { doc, browser, loadSdk: async () => sdk }).ready();
+    assert.deepEqual(order, ["locale", "ready:ru"]);
+  }
+
+  const doc = new EventTarget();
+  doc.documentElement = { lang: "en" };
+  doc.hasFocus = () => true;
+  await GamePlatform.create("local", {
+    doc, browser, loadSdk() { assert.fail("Local mode requested the SDK"); },
+  }).ready();
+  assert.equal(doc.documentElement.lang, "ru");
 });
