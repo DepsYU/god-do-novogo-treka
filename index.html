@@ -11,6 +11,7 @@
   <script defer src="src/game/story.js"></script>
   <script defer src="src/platform/guest-profile.js"></script>
   <script defer src="src/platform/game-platform.js"></script>
+  <script defer src="src/ui/scene-audio.js"></script>
   <script defer src="src/ui/part-map.js"></script>
   <script defer src="src/ui/day-view.js"></script>
   <script defer src="src/ui/story-view.js"></script>
@@ -22,9 +23,12 @@
         <p class="eyebrow" id="chapter-heading" hidden></p>
         <h1>Год до нового трека</h1>
       </div>
-      <div class="clock" id="game-clock" hidden>
-        <span>Игровое время</span>
-        <time id="clock" datetime="16:00">16:00</time>
+      <div class="masthead-controls">
+        <button id="sound-toggle" type="button" aria-pressed="true">Звук<span id="sound-state" aria-hidden="true"> включён</span></button>
+        <div class="clock" id="game-clock" hidden>
+          <span>Игровое время</span>
+          <time id="clock" datetime="16:00">16:00</time>
+        </div>
       </div>
     </header>
     <p class="storage-notice" id="storage-notice" role="status" hidden></p>

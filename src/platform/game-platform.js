@@ -16,18 +16,27 @@ window.GamePlatform = (() => {
     });
   }
 
-  function create(mode, doc = document, browser = window, loadSdk = loadYandexSdk) {
-    if (mode !== "yandex") return { ready() {}, setPlaying() {} };
-
+  function create(mode, { doc = document, browser = window, loadSdk = loadYandexSdk, onPause = () => {} } = {}) {
     let sdk;
     let loading;
     let playing = false;
     let signalled = false;
     let pagePresent = true;
+    let focused = doc.hasFocus();
+    let sdkPaused = false;
+    let paused = false;
 
     function sync() {
-      const next = playing && pagePresent && !doc.hidden && doc.hasFocus();
-      if (!sdk || next === signalled) return;
+      const foreground = pagePresent && !doc.hidden && focused;
+      const nextPaused = sdkPaused || !foreground;
+      if (nextPaused !== paused) {
+        paused = nextPaused;
+        onPause(paused);
+      }
+
+      // SDK-generated pause/resume events already mark gameplay on the platform.
+      const next = playing && foreground;
+      if (!sdk || sdkPaused || next === signalled) return;
       signalled = next;
       // The SDK can be absent or fail while the local game continues to run.
       try {
@@ -40,15 +49,22 @@ window.GamePlatform = (() => {
 
     function ready() {
       if (!loading) {
-        doc.addEventListener("visibilitychange", sync);
-        browser.addEventListener("focus", sync);
-        browser.addEventListener("blur", sync);
+        const checkFocus = () => { focused = doc.hasFocus(); sync(); };
+        doc.addEventListener("visibilitychange", checkFocus);
+        browser.addEventListener("focus", checkFocus);
+        browser.addEventListener("blur", () => { focused = false; sync(); });
         browser.addEventListener("pagehide", () => { pagePresent = false; sync(); });
-        browser.addEventListener("pageshow", () => { pagePresent = true; sync(); });
-        loading = Promise.resolve().then(() => loadSdk(doc, browser)).then((result) => {
-          sdk = result;
-          sdk?.features?.LoadingAPI?.ready?.();
-        }).catch(() => undefined).then(sync);
+        browser.addEventListener("pageshow", () => { pagePresent = true; checkFocus(); });
+        checkFocus();
+
+        loading = mode === "yandex"
+          ? Promise.resolve().then(() => loadSdk(doc, browser)).then((result) => {
+            sdk = result;
+            sdk?.on?.("game_api_pause", () => { sdkPaused = true; sync(); });
+            sdk?.on?.("game_api_resume", () => { sdkPaused = false; sync(); });
+            sdk?.features?.LoadingAPI?.ready?.();
+          }).catch(() => undefined).then(sync)
+          : Promise.resolve();
       }
       return loading;
     }

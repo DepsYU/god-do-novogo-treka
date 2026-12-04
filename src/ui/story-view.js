@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const { Story, Day, DayView, GuestProfile, GamePlatform } = window;
+  const { Story, Day, DayView, GuestProfile, GamePlatform, SceneAudio } = window;
   const get = (id) => document.getElementById(id);
   const gameClock = get("game-clock");
   const storyPage = get("story-page");
@@ -9,8 +9,11 @@
   const settledLocation = get("settled-location");
   const settledButtons = settledPage.querySelectorAll("[data-settled-action]");
   const profile = GuestProfile.create(() => window.localStorage);
-  const platform = GamePlatform.create(document.documentElement.dataset.platform);
+  const audio = SceneAudio.create(() => window.localStorage);
+  const platform = GamePlatform.create(document.documentElement.dataset.platform, { onPause: setPaused });
+  const soundToggle = get("sound-toggle");
   const menu = get("menu");
+  const pausable = [menu, storyPage, settledPage, get("intro"), get("play"), get("scene")];
   const storageNotice = get("storage-notice");
   const storageMessages = {
     corrupt: "Сохранение повреждено. Можно начать новую историю.",
@@ -29,6 +32,7 @@
 
   let state;
   let dayCheckpoint = null;
+  let pausedFocus = null;
   const renderMap = window.mountPartMap(get("settled-map"), (destination) => {
     update(Story.move(state, destination), settledLocation);
   });
@@ -161,6 +165,8 @@
   }
 
   function updatePlatformAndSignals() {
+    const sound = Story.scene(state)?.sound;
+    audio.setTrack(sound ? `assets/audio/${sound}` : null);
     const endingShown = state.chapterId === "demobilization" && state.sceneId === "first-draft";
     platform.setPlaying(!endingShown && !dayCheckpoint?.finished);
     if (state.chapterId === "breakup" && state.sceneId === "goodbye") profile.record("breakup_seen");
@@ -168,6 +174,7 @@
   }
 
   function openStory(story, day = null) {
+    audio.activate();
     menu.hidden = true;
     state = story;
     dayCheckpoint = day;
@@ -201,6 +208,22 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function showSoundState(enabled) {
+    soundToggle.setAttribute("aria-pressed", String(enabled));
+    get("sound-state").textContent = enabled ? " включён" : " выключен";
+  }
+
+  function setPaused(paused) {
+    audio.setPaused(paused);
+    if (paused) pausedFocus = document.activeElement;
+    for (const element of pausable) element.inert = paused;
+    if (!paused && document.activeElement === document.body && pausedFocus?.isConnected
+      && !pausedFocus.closest("[hidden]")) {
+      pausedFocus.focus({ preventScroll: true });
+    }
+    if (!paused) pausedFocus = null;
+  }
+
   for (const button of settledButtons) {
     button.addEventListener("click", () => {
       const action = button.dataset.settledAction;
@@ -217,7 +240,9 @@
   get("resume").addEventListener("click", resumeStory);
   get("story-restart").addEventListener("click", startStory);
   get("export-diagnostics").addEventListener("click", exportDiagnostics);
+  soundToggle.addEventListener("click", () => showSoundState(audio.toggle()));
   window.addEventListener("storage", () => { if (!menu.hidden) showMenuSave(profile.load()); });
   showMenuSave(profile.load());
+  showSoundState(audio.isEnabled());
   platform.ready();
 })();

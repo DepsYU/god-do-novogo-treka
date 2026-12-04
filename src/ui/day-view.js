@@ -175,7 +175,7 @@ for (const button of scene.querySelectorAll("[data-symbol]")) {
 }
 scene.addEventListener("cancel", (event) => {
   event.preventDefault();
-  if (sceneMode === "offer") update(Day.closeOffer(day), byId("offer"));
+  if (!scene.inert && sceneMode === "offer") update(Day.closeOffer(day), byId("offer"));
 });
 byId("start").addEventListener("click", startDay);
 byId("restart").addEventListener("click", startDay);

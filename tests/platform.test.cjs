@@ -122,9 +122,9 @@ test("локальный режим пропускает SDK, адаптер Я�
     };
   };
 
-  await GamePlatform.create("local", doc, browser, load).ready();
+  await GamePlatform.create("local", { doc, browser, loadSdk: load }).ready();
   assert.deepEqual(calls, []);
-  const platform = GamePlatform.create("yandex", doc, browser, load);
+  const platform = GamePlatform.create("yandex", { doc, browser, loadSdk: load });
   platform.setPlaying(true);
   await platform.ready();
   await platform.ready();
@@ -138,5 +138,6 @@ test("локальный режим пропускает SDK, адаптер Я�
   platform.setPlaying(false);
   browser.dispatchEvent(new Event("focus"));
   assert.deepEqual(calls, ["init", "ready", "start", "stop", "start", "stop"]);
-  await GamePlatform.create("yandex", doc, browser, async () => { throw new Error("offline"); }).ready();
+  const offline = async () => { throw new Error("offline"); };
+  await GamePlatform.create("yandex", { doc, browser, loadSdk: offline }).ready();
 });

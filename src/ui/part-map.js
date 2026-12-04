@@ -13,7 +13,7 @@ window.mountPartMap = (container, onMove) => {
   }
 
   document.addEventListener("keydown", (event) => {
-    if (!enabled || container.closest("[hidden]") || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!enabled || container.closest("[hidden], [inert]") || event.altKey || event.ctrlKey || event.metaKey) return;
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
 
     event.preventDefault();

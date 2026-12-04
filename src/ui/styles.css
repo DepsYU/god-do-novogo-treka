@@ -23,6 +23,8 @@ body {
 .shell { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
 .masthead, .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .masthead { border-bottom: 1px solid var(--line); padding-bottom: 1.4rem; margin-bottom: 1.5rem; }
+.masthead-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; }
+#sound-toggle { white-space: nowrap; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-family: Georgia, serif; font-size: clamp(2.1rem, 5vw, 4rem); line-height: 1; }
 h2 { font-size: 1.25rem; }
@@ -148,5 +150,6 @@ button:focus-visible, [tabindex="-1"]:focus-visible { outline: 2px solid #fff3cc
 @media (max-width: 30rem) {
   .masthead { align-items: flex-start; flex-direction: column; }
   .clock { justify-items: start; }
+  .masthead-controls { justify-content: flex-start; }
   .zone { padding: .35rem; }
 }
