@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Год до нового трека</title>
+  <link rel="stylesheet" href="src/ui/styles.css">
+  <script defer src="src/game/day.js"></script>
+  <script defer src="src/ui/day-view.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Первые дни в части</p>
+        <h1>Год до нового трека</h1>
+      </div>
+      <div class="clock">
+        <span>Игровое время</span>
+        <time id="clock" datetime="16:00">16:00</time>
+      </div>
+    </header>
+
+    <section class="intro panel" id="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">До вечернего построения</h2>
+      <p>У Ильи Звонарёва полтора часа свободного времени. Сослуживец Мирон попросил вымыть пол в санузле, а у Ильи в блокноте ждёт недописанный куплет.</p>
+      <button class="primary" id="start" type="button">Начать день</button>
+    </section>
+
+    <div class="play" id="play" hidden>
+      <section class="panel map-panel" aria-labelledby="map-title">
+        <header class="section-head">
+          <h2 id="map-title">Территория части</h2>
+          <p>Вы здесь — <strong id="location" tabindex="-1"></strong></p>
+        </header>
+        <div class="map" aria-label="Карта четырёх зон">
+          <button class="zone washroom" type="button" data-zone="washroom" aria-label="Санузел">
+            <span class="scenery" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="zone-label">Санузел</span>
+            <span class="marker" aria-hidden="true">И</span>
+          </button>
+          <button class="zone recreation" type="button" data-zone="recreation" aria-label="Комната отдыха">
+            <span class="scenery" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="zone-label">Комната отдыха</span>
+            <span class="marker" aria-hidden="true">И</span>
+          </button>
+          <button class="zone barracks" type="button" data-zone="barracks" aria-label="Казарма">
+            <span class="scenery" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="zone-label">Казарма</span>
+            <span class="marker" aria-hidden="true">И</span>
+          </button>
+          <button class="zone yard" type="button" data-zone="yard" aria-label="Двор">
+            <span class="scenery" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="zone-label">Двор</span>
+            <span class="marker" aria-hidden="true">И</span>
+          </button>
+        </div>
+        <p class="controls-hint">Нажмите на соседнюю зону или используйте стрелки. Шаг и ожидание занимают по 5 игровых минут.</p>
+      </section>
+
+      <aside class="panel journal" aria-labelledby="journal-title">
+        <h2 id="journal-title">Журнал дня</h2>
+        <div class="task">
+          <p class="eyebrow">Бытовое · необязательное</p>
+          <h3>Вымыть пол в санузле</h3>
+          <p>Попросил Мирон.</p>
+          <p id="chore-status" role="status"></p>
+        </div>
+        <p class="patrol" id="patrol"></p>
+        <div class="actions">
+          <button class="primary" id="clean" type="button" hidden>Вымыть пол · 10 мин</button>
+          <button id="wait" type="button">Подождать · 5 мин</button>
+        </div>
+        <p class="notice" id="notice" role="status"></p>
+      </aside>
+
+      <section class="panel result" id="result" aria-labelledby="result-title" hidden>
+        <h2 id="result-title" tabindex="-1">День окончен</h2>
+        <p id="outcome"></p>
+        <button class="primary" id="restart" type="button">Начать заново</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
