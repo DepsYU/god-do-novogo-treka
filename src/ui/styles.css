@@ -122,9 +122,10 @@ button:focus-visible, [tabindex="-1"]:focus-visible { outline: 2px solid #fff3cc
 .current .marker { display: grid; }
 
 .journal { display: grid; gap: 1rem; }
-.task { border-block: 1px solid var(--line); padding: .85rem 0; }
+.task { border-top: 1px solid var(--line); padding-top: .75rem; }
 .task h3 + p { color: var(--muted); margin: .25rem 0; }
-#chore-status { color: var(--paper); font-weight: 650; }
+.task-status { color: var(--paper); font-weight: 650; }
+.task button { margin-top: .5rem; }
 .patrol, .notice { border-left: 2px solid var(--amber); padding-left: .65rem; color: var(--amber); }
 .notice:empty {
   position: absolute;
@@ -134,6 +135,11 @@ button:focus-visible, [tabindex="-1"]:focus-visible { outline: 2px solid #fff3cc
   clip-path: inset(50%);
 }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.scene { color: inherit; width: min(33rem, calc(100% - 2rem)); }
+.scene::backdrop { background: #101713d9; }
+.scene p { margin: .85rem 0; }
+.scene .cue { color: var(--paper); font-weight: 700; }
+.symbol span { color: var(--paper); margin-right: .25rem; }
 
 @media (max-width: 48rem) {
   .play { grid-template-columns: 1fr; }

@@ -23,7 +23,7 @@
 
     <section class="intro panel" id="intro" aria-labelledby="intro-title">
       <h2 id="intro-title">До вечернего построения</h2>
-      <p>У Ильи Звонарёва полтора часа свободного времени. Сослуживец Мирон попросил вымыть пол в санузле, а у Ильи в блокноте ждёт недописанный куплет.</p>
+      <p>До вечернего построения у Ильи Звонарёва наряд у входа в казарму. В свободное время можно помочь с уборкой или вернуться к недописанному куплету.</p>
       <button class="primary" id="start" type="button">Начать день</button>
     </section>
 
@@ -61,17 +61,34 @@
       <aside class="panel journal" aria-labelledby="journal-title">
         <h2 id="journal-title">Журнал дня</h2>
         <div class="task">
+          <p class="eyebrow">Обязательное</p>
+          <h3>Наряд дневальным</h3>
+          <p>Доложиться Савелию у входа в казарму и принять пост.</p>
+          <p id="duty-status" class="task-status" role="status"></p>
+          <button class="primary" id="serve" type="button" hidden>Принять пост</button>
+        </div>
+        <div class="task">
           <p class="eyebrow">Бытовое · необязательное</p>
           <h3>Вымыть пол в санузле</h3>
           <p>Попросил Мирон.</p>
-          <p id="chore-status" role="status"></p>
+          <p id="chore-status" class="task-status" role="status"></p>
+          <button id="clean" type="button" hidden>Вымыть пол · 10 мин</button>
         </div>
+        <div class="task">
+          <p class="eyebrow" id="barracks-kind">Бытовое · необязательное</p>
+          <h3>Вымыть пол в казарме</h3>
+          <p>Предложение Мирона у казармы.</p>
+          <p id="barracks-status" class="task-status" role="status"></p>
+          <button id="offer" type="button" hidden>Выслушать Мирона</button>
+          <button id="finish-cleaning" type="button" hidden>Вымыть пол в казарме · 10 мин</button>
+        </div>
+        <p>Уважение <strong id="respect">0</strong></p>
+        <p class="notice" id="discipline" role="status"></p>
+        <p id="reaction" role="status"></p>
         <p class="patrol" id="patrol"></p>
-        <div class="actions">
-          <button class="primary" id="clean" type="button" hidden>Вымыть пол · 10 мин</button>
-          <button id="wait" type="button">Подождать · 5 мин</button>
-        </div>
         <p class="notice" id="notice" role="status"></p>
+        <p id="late" hidden>Время вышло. Завершите обязательные дела, чтобы закончить день.</p>
+        <button id="wait" type="button">Подождать · 5 мин</button>
       </aside>
 
       <section class="panel result" id="result" aria-labelledby="result-title" hidden>
@@ -80,6 +97,32 @@
         <button class="primary" id="restart" type="button">Начать заново</button>
       </section>
     </div>
+
+    <dialog class="panel scene" id="scene" aria-labelledby="scene-title">
+      <h2 id="scene-title" tabindex="-1"></h2>
+      <div id="scene-offer" hidden>
+        <p>Мирон: «Я уже принёс ведро. Поможешь вымыть пол в казарме?»</p>
+        <div class="actions">
+          <button class="primary" id="accept" type="button">Согласиться и вымыть пол · 10 мин</button>
+          <button id="refuse" type="button">Отказать Мирону</button>
+          <button id="dismiss-offer" type="button">Вернуться позже</button>
+        </div>
+      </div>
+      <div id="scene-active" hidden>
+        <p>Стычка показана двумя ходами. Повторите символ в каждом ходе. Один ход занимает 5 игровых минут.</p>
+        <p id="cue" class="cue" role="status"></p>
+        <p id="conflict-risk"></p>
+        <p id="queued-story" role="status"></p>
+        <div class="actions">
+          <button class="symbol" type="button" data-symbol="circle"><span aria-hidden="true">●</span> Круг</button>
+          <button class="symbol" type="button" data-symbol="square"><span aria-hidden="true">■</span> Квадрат</button>
+        </div>
+      </div>
+      <div id="scene-story" hidden>
+        <p>Из дома передали записку. Илья убирает её в блокнот рядом с недописанным куплетом. Вечером будет что прочитать перед сном.</p>
+        <button class="primary" id="continue-story" type="button">Вернуться к делам</button>
+      </div>
+    </dialog>
   </main>
 </body>
 </html>
