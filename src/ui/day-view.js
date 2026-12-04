@@ -4,7 +4,6 @@ const Day = window.Day;
 const byId = (id) => document.getElementById(id);
 const clock = byId("clock");
 const locationLabel = byId("location");
-const zones = document.querySelectorAll("[data-zone]");
 const wait = byId("wait");
 const result = byId("result");
 const scene = byId("scene");
@@ -28,21 +27,18 @@ const symbols = { circle: "Круг ●", square: "Квадрат ■" };
 
 let day;
 let sceneMode = null;
+const renderDayMap = window.mountPartMap(byId("day-map"), (destination) => {
+  update(Day.move(day, destination), locationLabel);
+});
 
 function setText(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
 
 function showMap() {
-  const exits = Object.values(Day.zones[day.zone].exits);
   const next = Day.nextRound(day);
   const patrolRelevant = !day.finished && day.tasks[Day.tasks.washroom] === "pending" && !day.encounter;
-  for (const zone of zones) {
-    const current = zone.dataset.zone === day.zone;
-    zone.classList.toggle("current", current);
-    zone.classList.toggle("risk", patrolRelevant && next?.zone === zone.dataset.zone);
-    zone.disabled = !Day.canRoam(day) || !exits.includes(zone.dataset.zone);
-  }
+  renderDayMap(day.zone, Day.canRoam(day), patrolRelevant ? next?.zone : null);
   const patrol = byId("patrol");
   patrol.hidden = !patrolRelevant || !next;
   if (next) patrol.textContent = `В ${Day.formatTime(next.time)} дежурный будет ${next.place}. При встрече он спросит про уборку санузла.`;
@@ -135,6 +131,7 @@ function startDay() {
   day = Day.start();
   byId("intro").hidden = true;
   byId("play").hidden = false;
+  byId("game-clock").hidden = false;
   showDay();
   locationLabel.focus();
 }
@@ -163,9 +160,6 @@ const actions = {
 for (const [id, [action, focus]] of Object.entries(actions)) {
   byId(id).addEventListener("click", () => update(action(day), focus));
 }
-for (const zone of zones) {
-  zone.addEventListener("click", () => update(Day.move(day, zone.dataset.zone), locationLabel));
-}
 for (const button of scene.querySelectorAll("[data-symbol]")) {
   button.addEventListener("click", () => update(Day.playRound(day, button.dataset.symbol), locationLabel));
 }
@@ -175,14 +169,17 @@ scene.addEventListener("cancel", (event) => {
 });
 byId("start").addEventListener("click", startDay);
 byId("restart").addEventListener("click", startDay);
-
-document.addEventListener("keydown", (event) => {
-  if (!day || !Day.canRoam(day) || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
-
-  event.preventDefault();
-  if (event.repeat) return;
-
-  const destination = Day.zones[day.zone].exits[event.key];
-  if (destination) update(Day.move(day, destination), locationLabel);
+byId("day-next").addEventListener("click", () => {
+  if (day.finished) document.dispatchEvent(new CustomEvent("day:completed", { detail: day }));
 });
+
+window.DayView = {
+  open() {
+    byId("intro").hidden = false;
+    byId("start").focus();
+  },
+  close() {
+    byId("intro").hidden = true;
+    byId("play").hidden = true;
+  },
+};

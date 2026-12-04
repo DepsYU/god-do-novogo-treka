@@ -5,23 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Год до нового трека</title>
   <link rel="stylesheet" href="src/ui/styles.css">
+  <link rel="stylesheet" href="src/ui/story.css">
   <script defer src="src/game/day.js"></script>
+  <script defer src="src/content/chapters.js"></script>
+  <script defer src="src/game/story.js"></script>
+  <script defer src="src/ui/part-map.js"></script>
   <script defer src="src/ui/day-view.js"></script>
+  <script defer src="src/ui/story-view.js"></script>
 </head>
 <body>
   <main class="shell">
     <header class="masthead">
       <div>
-        <p class="eyebrow">Первые дни в части</p>
+        <p class="eyebrow" id="chapter-heading" hidden></p>
         <h1>Год до нового трека</h1>
       </div>
-      <div class="clock">
+      <div class="clock" id="game-clock" hidden>
         <span>Игровое время</span>
         <time id="clock" datetime="16:00">16:00</time>
       </div>
     </header>
 
-    <section class="intro panel" id="intro" aria-labelledby="intro-title">
+    <section class="story-layout panel" id="menu" aria-labelledby="menu-title">
+      <div class="story-art" data-art="notebook" aria-hidden="true"><i></i><i></i></div>
+      <div class="story-copy">
+        <h2 id="menu-title">Год из жизни Ильи Звонарёва</h2>
+        <p>Илья пишет рэп на кухне. До нового куплета ему предстоят дорога в часть, год службы и возвращение домой.</p>
+        <button class="primary" id="begin" type="button">Начать историю</button>
+      </div>
+    </section>
+
+    <section class="story-layout panel" id="story-page" aria-labelledby="story-title" hidden>
+      <div class="story-art" id="story-art" aria-hidden="true"><i></i><i></i></div>
+      <div class="story-copy">
+        <p class="eyebrow" id="story-period"></p>
+        <h2 id="story-title" tabindex="-1"></h2>
+        <div class="story-text" id="story-text"></div>
+        <blockquote class="verse" id="verse" hidden></blockquote>
+        <div class="actions" id="story-choices"></div>
+        <button class="primary" id="story-restart" type="button" hidden>Начать историю заново</button>
+      </div>
+    </section>
+
+    <section class="intro panel" id="intro" aria-labelledby="intro-title" hidden>
       <h2 id="intro-title">До вечернего построения</h2>
       <p>До вечернего построения у Ильи Звонарёва наряд у входа в казарму. В свободное время можно помочь с уборкой или вернуться к недописанному куплету.</p>
       <button class="primary" id="start" type="button">Начать день</button>
@@ -33,7 +59,8 @@
           <h2 id="map-title">Территория части</h2>
           <p>Вы здесь — <strong id="location" tabindex="-1"></strong></p>
         </header>
-        <div class="map" aria-label="Карта четырёх зон">
+        <div class="map" id="day-map" aria-label="Карта четырёх зон"></div>
+        <template id="part-map">
           <button class="zone washroom" type="button" data-zone="washroom" aria-label="Санузел">
             <span class="scenery" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="zone-label">Санузел</span>
@@ -54,7 +81,7 @@
             <span class="zone-label">Двор</span>
             <span class="marker" aria-hidden="true">И</span>
           </button>
-        </div>
+        </template>
         <p class="controls-hint">Нажмите на соседнюю зону или используйте стрелки. Шаг и ожидание занимают по 5 игровых минут.</p>
       </section>
 
@@ -94,9 +121,48 @@
       <section class="panel result" id="result" aria-labelledby="result-title" hidden>
         <h2 id="result-title" tabindex="-1">День окончен</h2>
         <p id="outcome"></p>
-        <button class="primary" id="restart" type="button">Начать заново</button>
+        <div class="actions">
+          <button class="primary" id="day-next" type="button">Продолжить историю</button>
+          <button id="restart" type="button">Повторить день</button>
+        </div>
       </section>
     </div>
+
+    <section class="play" id="settled" aria-labelledby="settled-title" hidden>
+      <div class="panel map-panel">
+        <header class="section-head">
+          <h2 id="settled-title" tabindex="-1">Последняя смена</h2>
+          <p>Вы здесь — <strong id="settled-location" tabindex="-1"></strong></p>
+        </header>
+        <div class="map" id="settled-map" aria-label="Карта четырёх зон"></div>
+        <p class="controls-hint">Нажмите на соседнюю зону или используйте стрелки.</p>
+        <p class="local-line" id="settled-line" role="status"></p>
+      </div>
+      <aside class="panel journal" aria-labelledby="settled-journal">
+        <h2 id="settled-journal">Журнал последней смены</h2>
+        <div class="task">
+          <p class="eyebrow">Обязательное</p>
+          <h3>Сдать журнал дежурств</h3>
+          <p id="settled-duty" class="task-status" role="status"></p>
+          <button class="primary" data-settled-action="ledger" type="button" hidden>Сдать журнал Савелию</button>
+        </div>
+        <div class="task">
+          <p class="eyebrow">Бытовое · необязательное</p>
+          <h3>Вернуть кружку Мирону</h3>
+          <p id="settled-cup" class="task-status" role="status"></p>
+          <button data-settled-action="cup" type="button" hidden>Вымыть и вернуть кружку</button>
+        </div>
+        <p>Уважение <strong id="settled-respect" role="status">0</strong></p>
+        <p id="settled-question" role="status" hidden></p>
+        <div class="actions">
+          <button data-settled-action="miron" type="button" hidden>Поговорить с Мироном</button>
+          <button data-settled-action="protect" type="button" hidden>Не называть имя</button>
+          <button data-settled-action="name" type="button" hidden>Назвать Мирона</button>
+          <button data-settled-action="wait" type="button" hidden>Подождать · 5 мин</button>
+          <button class="primary" data-settled-action="hand-over" type="button" hidden>Передать смену и уйти</button>
+        </div>
+      </aside>
+    </section>
 
     <dialog class="panel scene" id="scene" aria-labelledby="scene-title">
       <h2 id="scene-title" tabindex="-1"></h2>
