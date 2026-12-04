@@ -1,0 +1,12 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Build/
+/Builds/
+**/bin/
+**/obj/
+*.csproj
+!Tests/RulesSmoke/RulesSmoke.csproj
+*.sln
